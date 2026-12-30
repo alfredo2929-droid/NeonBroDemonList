@@ -419,7 +419,7 @@ html[data-mode=public] .done,html[data-mode=public] .infob{display:none!importan
       <input type="range" id="glass" min="0" max="100" value="50" aria-label="Intensità effetto vetro">
     </div>
     <div class="adm group"><label class="field"><span>Database</span><input id="dbUrl" placeholder="https://…firebasedatabase.app" autocomplete="off"></label><label class="field"><span>Segreto</span><input id="dbSecret" type="password" autocomplete="off"></label></div>
-    <div class="adm pubbox"><button type="button" class="btn" id="pubBtn">Aggiorna il sito ora</button><p class="hint">Il sito si aggiorna da solo a ogni modifica. Usa questo solo se qualcosa non risulta aggiornato.</p><button type="button" class="btn" id="testBtn">Prova come giocatore</button></div>
+    <div class="adm pubbox"><button type="button" class="btn" id="pubBtn">Aggiorna il sito ora</button><p class="hint">Il sito si aggiorna da solo a ogni modifica. Usa questo solo se qualcosa non risulta aggiornato.</p><button type="button" class="btn" id="testBtn">Torna alla vista pubblica</button></div>
     <div class="sp">
       <button type="button" class="btn plain" id="gReset">Ripristina</button>
       <button type="button" class="btn primary" id="gClose">Fatto</button>
@@ -941,11 +941,25 @@ async function pushDecision(){ return false; }
 async function syncInbox(quiet){ if(!quiet) toast("Le richieste community richiedono un aggiornamento separato"); }
 async function pushApp(){ return false; }
 $("pubBtn").onclick=()=>pushList();
+$("testBtn").onclick=()=>{
+  if(!ADMIN) return;
+  ADMIN=false;
+  document.documentElement.dataset.mode="public";
+  $("testBar").hidden=false;
+  $("gdlg").close();
+  render();
+};
+$("exitTest").onclick=()=>{
+  if(!firebaseIdToken) return;
+  ADMIN=true;
+  document.documentElement.dataset.mode="admin";
+  $("testBar").hidden=true;
+  render(); showBackup(); updReq();
+};
 $("dbUrl").value=DB_URL;
 $("dbSecret").closest(".field").hidden=true;
 $("dbUrl").closest(".field").hidden=true;
 $("pubBtn").textContent="Sincronizza lista";
-$("testBtn").hidden=true;
 // Reload on a short interval so visitors see changes without refreshing the page.
 loadRemote();
 restoreAdminSession();
