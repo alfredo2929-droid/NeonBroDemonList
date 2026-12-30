@@ -1137,7 +1137,9 @@ function avatarHtml(p,cls){
   if(p.avatar) return `<div class="${cls}">${esc(p.avatar)}</div>`;
   return `<div class="${cls}">${esc(p.name.trim().charAt(0).toUpperCase() || "•")}</div>`;
 }
+let openProfileName="";
 function openProfile(name){
+  openProfileName=name;
   const all=players(), k=nk(name), p=all.find(x=>x.k===k)||{name,avatar:"",tiktok:"",levels:[],vers:[],comps:[],pts:0}, rank=all.findIndex(x=>x.k===k)+1;
   const medals=rank===1?["🏆"]:rank===2?["🥈"]:rank===3?["🥉"]:[];
   const derived=[...p.vers.map(x=>`#${x.r} ${x.n}`),...p.comps.map(x=>`#${x.r} ${x.n}`)];
@@ -1447,6 +1449,109 @@ const I18N={
     warning:"Wyślij legalne wideo z ukończenia poziomu na TikToku. Na filmie muszą być wyraźnie widoczne ukończony poziom i Twój nick. Wyślij film lub link w wiadomości bezpośredniej do:"
   }
 };
+function translateInterface(){
+  const T={
+    it:{},
+    en:{
+      "Impostazioni":"Settings","Classifica":"Leaderboard","Giocatori":"Players","Cronologia":"History","Aggiungi Giocatore":"Add Player",
+      "Giocatore":"Player","Livelli completati":"Completed Levels","Livello completato":"Completed level","punti":"points",
+      "Chiudi":"Close","Modifica":"Edit","Salva":"Save","Annulla":"Cancel","Elimina":"Delete","Svuota":"Clear",
+      "Ancora nessun punteggio":"No scores yet","Nessun livello ancora inserito":"No levels added yet","Nessun livello":"No levels",
+      "Meno glass":"Less glass","Più glass":"More glass","Ripristina":"Reset","Fatto":"Done","Database":"Database","Segreto":"Secret",
+      "Livello non impostato":"Level not set","Nome":"Name","Verified by":"Verified by","Tipo":"Type","Nerf di":"Nerfed from",
+      "nessuno":"none","ID livello":"Level ID","Video verifica":"Verification video","Completato da me":"Completed by me",
+      "Scegli dalla galleria":"Choose from gallery","Rimuovi":"Remove","▲ Su":"▲ Up","▼ Giù":"▼ Down",
+      "Completion · una per riga: nickname | link video":"Completion · one per line: nickname | video link",
+      "Nessuna immagine":"No image","Nessuna":"None","Completion":"Completion","Verification":"Verification","Video":"Video",
+      "Invia":"Submit","Tipo":"Type","Livello":"Level","Nome livello":"Level name","Nome GD":"GD name","Link video":"Video link",
+      "TikTok":"TikTok","Discord":"Discord","Tutti i campi sono obbligatori.":"All fields are required.",
+      "Accesso Admin":"Admin Login","PIN admin":"Admin PIN","Accedi":"Log in","Aggiorna il sito ora":"Update site now",
+      "Torna alla vista pubblica":"Return to public view","Cerca livello o verificatore":"Search level or verifier",
+      "Richieste completion":"Completion requests","Account":"Account","Admin":"Admin","Demon List":"Demon List",
+      "Da valutare":"To review","Storico":"History","Aggiorna":"Refresh","Nessun cambiamento":"No changes",
+      "Nessuna completion registrata":"No completion recorded","Verificato da":"Verified by","Guarda la verifica":"Watch verification",
+      "Copia ID":"Copy ID","Copia link":"Copy link","Link copiato!":"Link copied!","Copia non riuscita":"Copy failed",
+      "Cerca":"Search","Cerca livello o verificatore":"Search level or verifier","Lista non trovata.":"List not found.",
+      "Se stai provando il sito sul telefono, carica il file":"If you are testing the site on a phone, load the file",
+      "Carica lista.json":"Load lista.json","Intensità effetto vetro":"Glass effect intensity","Salvato":"Saved"
+    },
+    pl:{
+      "Impostazioni":"Ustawienia","Classifica":"Ranking","Giocatori":"Gracze","Cronologia":"Historia","Aggiungi Giocatore":"Dodaj gracza",
+      "Giocatore":"Gracz","Livelli completati":"Ukończone poziomy","Livello completato":"Ukończony poziom","punti":"punktów",
+      "Chiudi":"Zamknij","Modifica":"Edytuj","Salva":"Zapisz","Annulla":"Anuluj","Elimina":"Usuń","Svuota":"Wyczyść",
+      "Ancora nessun punteggio":"Brak wyników","Nessun livello ancora inserito":"Nie dodano jeszcze poziomów","Nessun livello":"Brak poziomów",
+      "Meno glass":"Mniej szkła","Più glass":"Więcej szkła","Ripristina":"Resetuj","Fatto":"Gotowe","Database":"Baza danych","Segreto":"Sekret",
+      "Livello non impostato":"Poziom nieustawiony","Nome":"Nazwa","Verified by":"Zweryfikowane przez","Tipo":"Typ","Nerf di":"Wersja nerf",
+      "nessuno":"brak","ID livello":"ID poziomu","Video verifica":"Wideo weryfikacyjne","Completato da me":"Ukończony przeze mnie",
+      "Scegli dalla galleria":"Wybierz z galerii","Rimuovi":"Usuń","▲ Su":"▲ W górę","▼ Giù":"▼ W dół",
+      "Completion · una per riga: nickname | link video":"Completion · jeden na linię: nick | link do wideo",
+      "Nessuna immagine":"Brak obrazu","Nessuna":"Brak","Completion":"Completion","Verification":"Weryfikacja","Video":"Wideo",
+      "Invia":"Wyślij","Tipo":"Typ","Livello":"Poziom","Nome livello":"Nazwa poziomu","Nome GD":"Nazwa GD","Link video":"Link do wideo",
+      "TikTok":"TikTok","Discord":"Discord","Tutti i campi sono obbligatori.":"Wszystkie pola są wymagane.",
+      "Accesso Admin":"Logowanie administratora","PIN admin":"PIN administratora","Accedi":"Zaloguj","Aggiorna il sito ora":"Zaktualizuj stronę",
+      "Torna alla vista pubblica":"Wróć do widoku publicznego","Cerca livello o verificatore":"Szukaj poziomu lub weryfikatora",
+      "Richieste completion":"Prośby o completion","Account":"Konto","Admin":"Admin","Demon List":"Demon List",
+      "Da valutare":"Do oceny","Storico":"Historia","Aggiorna":"Odśwież","Nessun cambiamento":"Brak zmian",
+      "Nessuna completion registrata":"Brak zapisanych completion","Verificato da":"Zweryfikowane przez","Guarda la verifica":"Oglądaj weryfikację",
+      "Copia ID":"Kopiuj ID","Copia link":"Kopiuj link","Link copiato!":"Link skopiowany!","Copia non riuscita":"Nie udało się skopiować",
+      "Cerca":"Szukaj","Cerca livello o verificatore":"Szukaj poziomu lub weryfikatora","Lista non trovata.":"Nie znaleziono listy.",
+      "Se stai provando il sito sul telefono, carica il file":"Jeśli testujesz stronę na telefonie, wczytaj plik",
+      "Carica lista.json":"Wczytaj lista.json","Intensità effetto vetro":"Intensywność efektu szkła","Salvato":"Zapisano"
+    }
+  };
+  const map=T[lang]||{};
+  if(lang==="it"){
+    Object.assign(map,{
+      "Settings":"Impostazioni","Leaderboard":"Classifica","Players":"Giocatori","History":"Cronologia","Add Player":"Aggiungi Giocatore",
+      "Player":"Giocatore","Completed Levels":"Livelli completati","points":"punti","Close":"Chiudi","Edit":"Modifica","Save":"Salva",
+      "Cancel":"Annulla","Delete":"Elimina","Clear":"Svuota","Less glass":"Meno glass","More glass":"Più glass","Reset":"Ripristina","Done":"Fatto",
+      "Search":"Cerca","Search level or verifier":"Cerca livello o verificatore","Szukaj":"Cerca","Szukaj poziomu lub weryfikatora":"Cerca livello o verificatore",
+      "Nie dodano jeszcze poziomów":"Nessun livello ancora inserito","Nie znaleziono listy.":"Lista non trovata.",
+      "Ustawienia":"Impostazioni","Ranking":"Classifica","Gracze":"Giocatori","Historia":"Cronologia","Dodaj gracza":"Aggiungi Giocatore",
+      "Gracz":"Giocatore","Ukończone poziomy":"Livelli completati","punktów":"punti","Zamknij":"Chiudi","Edytuj":"Modifica","Zapisz":"Salva",
+      "Anuluj":"Annulla","Usuń":"Elimina","Wyczyść":"Svuota","Mniej szkła":"Meno glass","Więcej szkła":"Più glass","Resetuj":"Ripristina","Gotowe":"Fatto"
+    });
+  }else if(lang==="en"){
+    Object.assign(map,{
+      "Ustawienia":"Settings","Ranking":"Leaderboard","Gracze":"Players","Historia":"History","Dodaj gracza":"Add Player",
+      "Gracz":"Player","Ukończone poziomy":"Completed Levels","punktów":"points","Zamknij":"Close","Edytuj":"Edit","Zapisz":"Save",
+      "Anuluj":"Cancel","Usuń":"Delete","Wyczyść":"Clear","Mniej szkła":"Less glass","Więcej szkła":"More glass","Resetuj":"Reset","Gotowe":"Done",
+      "Search":"Search","Cerca":"Search","Szukaj":"Search","Search level or verifier":"Search level or verifier","Szukaj poziomu lub weryfikatora":"Search level or verifier"
+    });
+  }else{
+    Object.assign(map,{
+      "Settings":"Ustawienia","Leaderboard":"Ranking","Players":"Gracze","History":"Historia","Add Player":"Dodaj gracza",
+      "Player":"Gracz","Completed Levels":"Ukończone poziomy","points":"punktów","Close":"Zamknij","Edit":"Edytuj","Save":"Zapisz",
+      "Cancel":"Anuluj","Delete":"Usuń","Clear":"Wyczyść","Less glass":"Mniej szkła","More glass":"Więcej szkła","Reset":"Resetuj","Done":"Gotowe"
+      ,"Search":"Szukaj","Cerca":"Szukaj","Szukaj poziomu lub weryfikatora":"Szukaj poziomu lub weryfikatora","Search level or verifier":"Szukaj poziomu lub weryfikatora"
+    });
+  }
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while(node=walker.nextNode()){
+    const raw=node.nodeValue, key=raw.trim();
+    if(map[key]) node.nodeValue=raw.replace(key,map[key]);
+  }
+  const placeholders={
+    it:{},
+    en:{
+      "Cerca livello o verificatore":"Search level or verifier","Nome del livello":"Level name","Verificatore":"Verifier",
+      "es. 12345678":"e.g. 12345678","link YouTube":"YouTube link","nome utente":"username","https://…":"https://…"
+    },
+    pl:{
+      "Cerca livello o verificatore":"Szukaj poziomu lub weryfikatora","Nome del livello":"Nazwa poziomu","Verificatore":"Weryfikator",
+      "es. 12345678":"np. 12345678","link YouTube":"Link do YouTube","nome utente":"nazwa użytkownika","https://…":"https://…"
+    }
+  };
+  document.querySelectorAll("[placeholder]").forEach(el=>{
+    const p=el.getAttribute("placeholder"), replacement=(placeholders[lang]||{})[p];
+    if(replacement) el.setAttribute("placeholder",replacement);
+  });
+  document.querySelectorAll("#q").forEach(el=>{
+    el.setAttribute("placeholder",lang==="en"?"Search level or verifier":lang==="pl"?"Szukaj poziomu lub weryfikatora":"Cerca livello o verificatore");
+  });
+  document.title=lang==="en"?"Demon List":lang==="pl"?"Lista Demonów":"La mia Demon List";
+}
 function applyLanguage(next,rerender=true){
   lang=next;
   try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
@@ -1460,7 +1565,11 @@ function applyLanguage(next,rerender=true){
   $("copyNeon").textContent=I18N[lang].copy;
   $("completionWarningClose").textContent=I18N[lang].close;
   $("gdlg").querySelector("h3").textContent=I18N[lang].settings;
-  if(rerender){ if($("ldlg").open) renderLb(); }
+  translateInterface();
+  if(rerender){
+    if($("ldlg").open) renderLb();
+    if($("profBody").children.length && typeof openProfileName==="string") openProfile(openProfileName);
+  }
 }
 document.querySelectorAll(".lang-btn").forEach(b=>b.onclick=()=>applyLanguage(b.dataset.lang));
 $("settingsCompletion").onclick=()=>{ $("gdlg").close(); $("cdwarnDlg").showModal(); };
