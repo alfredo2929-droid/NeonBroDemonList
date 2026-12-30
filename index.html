@@ -305,6 +305,26 @@ html[data-mode=public] .done,html[data-mode=public] .infob{display:none!importan
 #vbox iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:4px}
 .testbar{text-align:center;padding:8px 12px;font:600 .85rem var(--sans);background:rgba(139,108,255,.35);border-bottom:1px solid var(--gl-border)}
 .testbar .link{font-size:.85rem;display:inline}
+
+/* ===== classifica giocatori ===== */
+.leaderboard-list{list-style:none;display:grid;gap:10px;padding:0;margin:0;max-height:55vh;overflow:auto}
+.leader-row{display:grid;grid-template-columns:34px 52px minmax(0,1fr) auto;align-items:center;gap:11px;padding:10px 12px;border-radius:18px;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.11);font-family:var(--sans)}
+.leader-row.top1{background:linear-gradient(145deg,rgba(255,201,77,.24),rgba(255,255,255,.06));border-color:rgba(255,201,77,.52)}
+.leader-row.top2{background:linear-gradient(145deg,rgba(214,222,235,.20),rgba(255,255,255,.06));border-color:rgba(214,222,235,.45)}
+.leader-row.top3{background:linear-gradient(145deg,rgba(224,149,90,.20),rgba(255,255,255,.06));border-color:rgba(224,149,90,.45)}
+.leader-pos{font-weight:800;color:#d4caff}.leader-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.26);background:linear-gradient(145deg,#725cff,#32a5ff);display:grid;place-items:center;font-size:24px}
+.leader-main{min-width:0}.leader-name{display:block;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.leader-tiktok{display:block;color:#aaa4ba;font-size:.82rem;margin-top:2px}
+.leader-points{font-weight:800;font-size:1.05rem;color:#fff}.leader-edit{grid-column:4;border:1px solid var(--gl-border);border-radius:99px;background:rgba(255,255,255,.12);color:#fff;padding:7px 10px;cursor:pointer;font-family:var(--sans)}
+.leader-row.admin-row{grid-template-columns:34px 52px minmax(0,1fr) auto auto}
+.player-profile{text-align:center}.player-profile-avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.5);box-shadow:0 14px 38px rgba(0,0,0,.45),0 0 30px rgba(139,108,255,.38);background:linear-gradient(145deg,#725cff,#32a5ff);display:grid;place-items:center;font-size:54px;margin:4px auto 14px}
+.player-profile-name{font-size:1.55rem;font-weight:800}.player-profile-tiktok{color:#bfb9ce;font-family:var(--sans);margin-top:3px}.player-profile-points{display:inline-flex;margin:16px auto 10px;padding:10px 18px;border-radius:99px;background:rgba(139,108,255,.28);border:1px solid rgba(190,178,255,.42);font-family:var(--sans);font-weight:800;font-size:1.15rem}
+.podium-row{display:flex;justify-content:center;gap:8px;margin:8px 0 14px}.podium-badge{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);font-size:20px}
+.completed-levels{list-style:none;padding:0;display:grid;gap:7px;text-align:left;max-height:30vh;overflow:auto}.completed-levels li{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);font-family:var(--sans)}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lang-btn{min-height:48px}.lang-btn.active{background:linear-gradient(180deg,rgba(168,148,255,.95),rgba(115,82,255,.92));border-color:rgba(255,255,255,.5)}
+.completion-warning{text-align:left;color:#ddd8e8;font-family:var(--sans);line-height:1.55}.completion-warning strong{color:#fff}.completion-target{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid var(--gl-border);font-weight:800}
+.player-avatar-options{display:flex;gap:8px;flex-wrap:wrap}.avatar-option{width:46px;height:46px;border-radius:50%;border:1px solid var(--gl-border);background:rgba(255,255,255,.10);font-size:22px;cursor:pointer}
+.avatar-option.active{outline:2px solid #c9bbff;transform:scale(1.05)}
 </style>
 </head>
 <body>
@@ -398,6 +418,44 @@ html[data-mode=public] .done,html[data-mode=public] .infob{display:none!importan
 <dialog id="rdlg"><div class="gwrap" id="reqBody"></div></dialog>
 <dialog id="pdlg"><div class="gwrap" id="profBody"></div></dialog>
 <dialog id="ldlg"><div class="gwrap" id="lbBody"></div></dialog>
+<dialog id="pedlg">
+  <form id="playerForm" class="gwrap" method="dialog">
+    <h3 id="playerFormTitle">Giocatore</h3>
+    <div class="group">
+      <label class="field"><span>Nickname</span><input name="name" maxlength="60" required autocomplete="off"></label>
+      <label class="field"><span>@ TikTok</span><input name="tiktok" maxlength="40" autocomplete="off" placeholder="senz @"></label>
+      <label class="field"><span>Punti totali</span><input name="points" type="number" min="0" max="999999" value="0" required></label>
+    </div>
+    <div class="group">
+      <label class="field"><span>Avatar URL</span><input name="avatar" inputmode="url" placeholder="https://…"></label>
+    </div>
+    <div class="player-avatar-options" id="avatarOptions">
+      <button type="button" class="avatar-option" data-avatar="👑" aria-label="Corona">👑</button>
+      <button type="button" class="avatar-option" data-avatar="🔥" aria-label="Fuoco">🔥</button>
+      <button type="button" class="avatar-option" data-avatar="⚡" aria-label="Fulmine">⚡</button>
+      <button type="button" class="avatar-option" data-avatar="🎮" aria-label="Controller">🎮</button>
+      <button type="button" class="avatar-option" data-avatar="💎" aria-label="Diamante">💎</button>
+    </div>
+    <label class="group field col"><span>Livelli completati · uno per riga</span><textarea name="levels" rows="5" placeholder="Level name"></textarea></label>
+    <div class="sp">
+      <button type="button" class="btn danger" id="playerDelete">Elimina</button>
+      <button type="button" class="btn plain" id="playerCancel">Annulla</button>
+      <button type="submit" class="btn primary" id="playerSave">Salva</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="cdwarnDlg">
+  <div class="gwrap">
+    <h3 id="completionWarningTitle">Invia Completion</h3>
+    <div class="completion-warning" id="completionWarningText">
+      <p>Invia un <strong>video legit</strong> della tua completion su TikTok.</p>
+      <p>Nel video devi essere chiaramente visibile il livello completato e il tuo nome giocatore.</p>
+      <p>Invia il video o il link in un messaggio diretto a:</p>
+    </div>
+    <div class="completion-target"><span>@NeonBro.real</span><button type="button" class="btn mini" id="copyNeon">Copia nome</button></div>
+    <button type="button" class="btn primary" id="completionWarningClose" style="margin-top:14px">Chiudi</button>
+  </div>
+</dialog>
 <dialog id="adlg"><div class="gwrap" id="authBody"></div></dialog>
 <dialog id="adminLoginDialog">
   <form id="adminLoginForm" class="gwrap">
@@ -415,9 +473,18 @@ html[data-mode=public] .done,html[data-mode=public] .infob{display:none!importan
   <div class="gwrap">
     <h3>Impostazioni</h3>
     <div class="group gbox">
+      <div class="glabels"><span>Lingua / Language / Język</span></div>
+      <div class="lang-grid">
+        <button type="button" class="btn lang-btn" data-lang="it">IT</button>
+        <button type="button" class="btn lang-btn" data-lang="en">EN</button>
+        <button type="button" class="btn lang-btn" data-lang="pl">PL</button>
+      </div>
+    </div>
+    <div class="group gbox">
       <div class="glabels"><span>Meno glass</span><span>Più glass</span></div>
       <input type="range" id="glass" min="0" max="100" value="50" aria-label="Intensità effetto vetro">
     </div>
+    <button type="button" class="btn primary" id="settingsCompletion">Invia Completion</button>
     <div class="adm group"><label class="field"><span>Database</span><input id="dbUrl" placeholder="https://…firebasedatabase.app" autocomplete="off"></label><label class="field"><span>Segreto</span><input id="dbSecret" type="password" autocomplete="off"></label></div>
     <div class="adm pubbox"><button type="button" class="btn" id="pubBtn">Aggiorna il sito ora</button><p class="hint">Il sito si aggiorna da solo a ogni modifica. Usa questo solo se qualcosa non risulta aggiornato.</p><button type="button" class="btn" id="testBtn">Torna alla vista pubblica</button></div>
     <div class="sp">
@@ -444,6 +511,13 @@ const norm = o => { o=o||{}; return {
   comps:Array.isArray(o.comps)?o.comps.slice(0,500).map(c=>({n:String((c&&c.n)||"").slice(0,60),v:String((c&&c.v)||"").slice(0,300)})).filter(c=>c.n):[]
 };};
 let levels = load(), sel = 0, draftImg = "";
+
+const PK="demonlist.players.v1";
+const normPlayer=o=>({id:String(o?.id||Date.now().toString(36)+Math.random().toString(36).slice(2)),name:String(o?.name||"").trim().slice(0,60),
+  tiktok:String(o?.tiktok||"").replace(/^@/,"").trim().slice(0,40),avatar:String(o?.avatar||"").slice(0,500),
+  points:Math.max(0,parseInt(o?.points)||0),levels:Array.isArray(o?.levels)?o.levels.slice(0,500).map(x=>String(x).trim()).filter(Boolean):[]});
+let playersManual=[];
+try{ const x=JSON.parse(localStorage.getItem(PK)); if(Array.isArray(x)) playersManual=x.map(normPlayer); }catch(e){}
 
 function load(){
   for(const k of [KEY,"demonlist.top15.v2","demonlist.top15.v1"]){
@@ -850,7 +924,10 @@ function handleDecisions(dec){
 function applyRemote(d){
   if(!d||!d.levels) throw new Error("formato");
   const L=Array.isArray(d.levels)?d.levels:Object.values(d.levels);
-  levels=L.map(norm); changelog=Array.isArray(d.log)?d.log.slice(0,60):[]; $("pubNote").hidden=true; render(); openHash();
+  levels=L.map(norm); changelog=Array.isArray(d.log)?d.log.slice(0,60):[];
+  playersManual=Array.isArray(d.players)?d.players.map(normPlayer):[];
+  try{ localStorage.setItem(PK,JSON.stringify(playersManual)); }catch(e){}
+  $("pubNote").hidden=true; render(); openHash();
   handleDecisions(Array.isArray(d.decisions)?d.decisions:[]);
 }
 async function loadRemote(){
@@ -927,7 +1004,7 @@ async function pushList(){
   try {
     const response=await fetch(listUrl()+"?auth="+encodeURIComponent(firebaseIdToken), {
       method:"PUT", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({levels,log:changelog,t:Date.now()})
+      body:JSON.stringify({levels,players:playersManual,log:changelog,t:Date.now()})
     });
     if(!response.ok) throw new Error("HTTP "+response.status);
     toast("Demon List sincronizzata ✓"); return true;
@@ -1036,51 +1113,124 @@ $("rdlg").addEventListener("click",e=>{
 const P={c:r=>r>=10?50:r>=6?75:r>=2?100:150, v:r=>r>=10?125:r>=6?150:r>=2?175:200};
 const nk=s=>String(s).toLowerCase().replace(/\s+/g,"");
 function players(){
-  const m=new Map(), get=n=>{ const k=nk(n); if(!m.has(k)) m.set(k,{name:n,k,vers:[],comps:[],pts:0}); return m.get(k); };
+  const m=new Map();
+  playersManual.forEach(p=>m.set(nk(p.name),{...p,k:nk(p.name),manual:true,vers:[],comps:[],pts:p.points}));
+  const get=n=>{ const k=nk(n); if(!m.has(k)) m.set(k,{id:"",name:n,k,manual:false,tiktok:"",avatar:"",points:0,levels:[],vers:[],comps:[],pts:0}); return m.get(k); };
   levels.forEach((l,i)=>{
     if(!l.name) return; const r=i+1, vk=l.verifier?nk(l.verifier):"";
-    if(l.verifier){ const p=get(l.verifier); p.vers.push({n:l.name,r,pts:P.v(r)}); p.pts+=P.v(r); }
-    l.comps.forEach(c=>{ if(nk(c.n)===vk) return; const p=get(c.n); if(p.comps.some(x=>x.n===l.name)) return; p.comps.push({n:l.name,r,pts:P.c(r)}); p.pts+=P.c(r); });
+    if(l.verifier){ const p=get(l.verifier); p.vers.push({n:l.name,r,pts:P.v(r)}); if(!p.manual) p.pts+=P.v(r); }
+    l.comps.forEach(c=>{ if(nk(c.n)===vk) return; const p=get(c.n); if(p.comps.some(x=>x.n===l.name)) return; p.comps.push({n:l.name,r,pts:P.c(r)}); if(!p.manual) p.pts+=P.c(r); });
   });
-  return [...m.values()].sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
+  // Every completed level in the manual profile is visible, while the derived list supplies backwards-compatible entries.
+  playersManual.forEach(p=>{
+    const p2=m.get(nk(p.name)); if(p2) p2.levels=p.levels;
+  });
+  return [...m.values()].filter(p=>p.pts>0||p.manual).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
 }
 function hintFor(r,p){
   if(r.kind==="verif"){ if(p==null){ const f=levels.findIndex(l=>!l.name); p=f>=0?f:0; } return `+${P.v(p+1)} punti a ${r.gd} (verification al #${p+1})`; }
   const i=levels.findIndex(l=>l.name&&l.name===r.lname);
   return i<0 ? "Livello non trovato" : `+${P.c(i+1)} punti a ${r.gd} (livello #${i+1})`;
 }
+function avatarHtml(p,cls){
+  if(p.avatar && /^https?:\/\//.test(p.avatar)) return `<img class="${cls}" src="${esc(p.avatar)}" alt="">`;
+  if(p.avatar) return `<div class="${cls}">${esc(p.avatar)}</div>`;
+  return `<div class="${cls}">${esc(p.name.trim().charAt(0).toUpperCase() || "•")}</div>`;
+}
 function openProfile(name){
-  const all=players(), k=nk(name), p=all.find(x=>x.k===k)||{name,vers:[],comps:[],pts:0}, rank=all.findIndex(x=>x.k===k)+1;
-  const row=x=>`<li><span>#${x.r} ${esc(x.n)}</span><b>+${x.pts}</b></li>`;
-  $("profBody").innerHTML=`<div class="ihead"><h3>${esc(p.name)}</h3><span class="badge rated">${p.pts} punti${rank?` · #${rank} su ${all.length}`:""}</span></div>
-    <div class="comphead"><span>Verification</span><b class="count">${p.vers.length}</b></div>
-    <ul class="complist">${p.vers.map(row).join("")||'<li class="muted">Nessuna</li>'}</ul>
-    <div class="comphead"><span>Completion</span><b class="count">${p.comps.length}</b></div>
-    <ul class="complist">${p.comps.map(row).join("")||'<li class="muted">Nessuna</li>'}</ul>
+  const all=players(), k=nk(name), p=all.find(x=>x.k===k)||{name,avatar:"",tiktok:"",levels:[],vers:[],comps:[],pts:0}, rank=all.findIndex(x=>x.k===k)+1;
+  const medals=rank===1?["🏆"]:rank===2?["🥈"]:rank===3?["🥉"]:[];
+  const derived=[...p.vers.map(x=>`#${x.r} ${x.n}`),...p.comps.map(x=>`#${x.r} ${x.n}`)];
+  const levelNames=[...(p.levels||[]),...derived.filter((x,i,a)=>a.indexOf(x)===i)];
+  $("profBody").innerHTML=`<div class="player-profile">
+    ${avatarHtml(p,"player-profile-avatar")}
+    <div class="player-profile-name">${esc(p.name)}</div>
+    ${p.tiktok?`<div class="player-profile-tiktok">@${esc(p.tiktok.replace(/^@/,""))}</div>`:""}
+    <div class="player-profile-points">${p.pts} ${lang==="pl"?"punktów":lang==="en"?"points":"punti"}</div>
+    ${rank&&rank<=3?`<div class="podium-row">${medals.map(m=>`<span class="podium-badge">${m}</span>`).join("")}<span class="badge rated">#${rank}</span></div>`:""}
+    <div class="comphead"><span>${lang==="pl"?"Ukończone poziomy":lang==="en"?"Completed levels":"Livelli completati"}</span><b class="count">${levelNames.length}</b></div>
+    <ul class="completed-levels">${levelNames.map(n=>`<li><span>${esc(n)}</span></li>`).join("")||`<li class="muted">${lang==="pl"?"Brak poziomów":lang==="en"?"No levels":"Nessun livello"}</li>`}</ul>
+    ${ADMIN&&p.manual?`<button type="button" class="btn" id="editPlayerProfile" data-p="${esc(p.name)}">${lang==="pl"?"Edytuj":lang==="en"?"Edit":"Modifica"}</button>`:""}
     ${me&&nk(me.gd)===k?'<button type="button" class="btn danger" id="logout">Esci dall\'account</button>':""}
-    <button type="button" class="btn primary" id="pClose">Chiudi</button>`;
+    <button type="button" class="btn primary" id="pClose">${lang==="pl"?"Zamknij":lang==="en"?"Close":"Chiudi"}</button>
+  </div>`;
   if(!$("pdlg").open) $("pdlg").showModal();
 }
 $("pdlg").addEventListener("click",e=>{
   if(e.target===$("pdlg")||e.target.closest("#pClose")){ $("pdlg").close(); return; }
   if(e.target.closest("#logout")){ me=null; try{ localStorage.removeItem(SK); }catch(_){} updAuthBtn(); $("pdlg").close(); toast("Disconnesso"); }
+  const edit=e.target.closest("#editPlayerProfile");
+  if(edit){ $("pdlg").close(); openPlayerEditor(edit.dataset.p); }
 });
 const LK="demonlist.log.v1"; let changelog=[], lbTab="p", hashDone=false;
 if(ADMIN){ try{ changelog=JSON.parse(localStorage.getItem(LK)); if(!Array.isArray(changelog)) changelog=[]; }catch(e){ changelog=[]; } }
 function logAdd(m){ changelog.unshift({t:Date.now(),m}); changelog=changelog.slice(0,60); try{ localStorage.setItem(LK,JSON.stringify(changelog)); }catch(e){} }
+
+let playerEditingId=null;
+function savePlayers(){
+  try{ localStorage.setItem(PK,JSON.stringify(playersManual)); }catch(e){ toast(lang==="pl"?"Nie udało się zapisać profili":lang==="en"?"Could not save profiles":"Impossibile salvare i profili"); return false; }
+  if(typeof schedulePush==="function") schedulePush();
+  return true;
+}
+function openPlayerEditor(name){
+  if(!ADMIN) return;
+  const p=name?playersManual.find(x=>nk(x.name)===nk(name)):null;
+  playerEditingId=p?.id||null;
+  const f=$("playerForm").elements;
+  f.name.value=p?.name||""; f.tiktok.value=p?.tiktok||""; f.points.value=p?.points||0;
+  f.avatar.value=p?.avatar&&/^https?:\/\//.test(p.avatar)?p.avatar:""; f.levels.value=(p?.levels||[]).join("\n");
+  $("playerFormTitle").textContent=p?(lang==="pl"?"Edytuj gracza":lang==="en"?"Edit player":"Modifica giocatore"):(lang==="pl"?"Dodaj gracza":lang==="en"?"Add player":"Aggiungi giocatore");
+  $("playerDelete").hidden=!p;
+  document.querySelectorAll(".avatar-option").forEach(b=>b.classList.toggle("active",!!p&&b.dataset.avatar===p.avatar));
+  $("pedlg").showModal();
+}
+document.querySelectorAll(".avatar-option").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".avatar-option").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); $("playerForm").elements.avatar.value=b.dataset.avatar;
+});
+$("playerCancel").onclick=()=>{$("pedlg").close();};
+$("playerDelete").onclick=()=>{
+  if(!playerEditingId||!confirm(lang==="pl"?"Usunąć ten profil?":lang==="en"?"Delete this profile?":"Eliminare questo profilo?")) return;
+  playersManual=playersManual.filter(p=>p.id!==playerEditingId); playerEditingId=null;
+  if(savePlayers()){ $("pedlg").close(); renderLb(); render(); toast(lang==="pl"?"Profil usunięty":lang==="en"?"Profile deleted":"Profilo eliminato"); }
+};
+$("playerForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=e.currentTarget.elements, avatar=f.avatar.value.trim();
+  const p=normPlayer({id:playerEditingId||undefined,name:f.name.value,tiktok:f.tiktok.value,points:+f.points.value,avatar,levels:f.levels.value.split("\n").map(x=>x.trim()).filter(Boolean)});
+  if(!p.name){ toast(lang==="pl"?"Wpisz pseudonim":lang==="en"?"Enter a nickname":"Inserisci il nickname"); return; }
+  if(playerEditingId) playersManual=playersManual.map(x=>x.id===playerEditingId?p:x);
+  else playersManual.push(p);
+  playerEditingId=null;
+  if(savePlayers()){ $("pedlg").close(); renderLb(); render(); toast(lang==="pl"?"Zapisano":lang==="en"?"Saved":"Salvato"); }
+});
+$("pedlg").addEventListener("click",e=>{if(e.target===$("pedlg"))$("pedlg").close();});
 function renderLb(){
-  const body = lbTab==="p"
-    ? players().filter(p=>p.pts>0).map((p,i)=>`<li class="lrow" data-p="${esc(p.name)}"><b>#${i+1}</b><span>${esc(p.name)}</span><b class="pts">${p.pts}</b></li>`).join("")||'<li class="muted">Ancora nessun punteggio</li>'
-    : changelog.map(c=>`<li><span>${esc(c.m)}</span><small>${new Date(c.t).toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</small></li>`).join("")||'<li class="muted">Nessun cambiamento</li>';
-  $("lbBody").innerHTML=`<h3>Classifica</h3>
-    <div class="tabs"><button type="button" class="tab ${lbTab==="p"?"on":""}" data-lt="p">Giocatori</button><button type="button" class="tab ${lbTab==="h"?"on":""}" data-lt="h">Cronologia</button></div>
-    <ul class="complist" style="max-height:50vh">${body}</ul><button type="button" class="btn primary" id="lClose">Chiudi</button>`;
+  const list=players();
+  const body=lbTab==="p"?list.map((p,i)=>`
+    <li class="leader-row ${i<3?"top"+(i+1):""} ${ADMIN?"admin-row":""}" data-p="${esc(p.name)}">
+      <b class="leader-pos">#${i+1}</b>${avatarHtml(p,"leader-avatar")}
+      <div class="leader-main"><span class="leader-name">${esc(p.name)}</span>${p.tiktok?`<span class="leader-tiktok">@${esc(p.tiktok.replace(/^@/,""))}</span>`:""}</div>
+      <b class="leader-points">${p.pts}</b>${ADMIN&&p.manual?`<button type="button" class="leader-edit" data-edit-p="${esc(p.name)}">${lang==="pl"?"Edytuj":lang==="en"?"Edit":"Modifica"}</button>`:""}
+    </li>`).join("")||`<li class="muted">${lang==="pl"?"Brak wyników":lang==="en"?"No scores":"Ancora nessun punteggio"}</li>`
+    :changelog.map(c=>`<li><span>${esc(c.m)}</span><small>${new Date(c.t).toLocaleDateString(lang==="en"?"en-US":lang==="pl"?"pl-PL":"it-IT",{day:"numeric",month:"short"})}</small></li>`).join("")||`<li class="muted">${lang==="pl"?"Brak zmian":lang==="en"?"No changes":"Nessun cambiamento"}</li>`;
+  const title=lang==="pl"?"Ranking":lang==="en"?"Leaderboard":"Classifica";
+  const playersLabel=lang==="pl"?"Gracze":lang==="en"?"Players":"Giocatori";
+  const historyLabel=lang==="pl"?"Historia":lang==="en"?"History":"Cronologia";
+  const closeLabel=lang==="pl"?"Zamknij":lang==="en"?"Close":"Chiudi";
+  const addLabel=lang==="pl"?"＋ Dodaj gracza":lang==="en"?"＋ Add player":"＋ Aggiungi Giocatore";
+  $("lbBody").innerHTML=`<h3>${title}</h3>
+    <div class="tabs"><button type="button" class="tab ${lbTab==="p"?"on":""}" data-lt="p">${playersLabel}</button><button type="button" class="tab ${lbTab==="h"?"on":""}" data-lt="h">${historyLabel}</button></div>
+    ${ADMIN&&lbTab==="p"?`<button type="button" class="btn primary" id="addPlayerBtn" style="margin-bottom:10px">${addLabel}</button>`:""}
+    <ul class="leaderboard-list">${body}</ul><button type="button" class="btn primary" id="lClose">${closeLabel}</button>`;
 }
 $("lbBtn").onclick=()=>{ lbTab="p"; renderLb(); $("ldlg").showModal(); };
 $("ldlg").addEventListener("click",e=>{
-  const t=e.target, tb=t.closest("[data-lt]"), lr=t.closest(".lrow");
+  const t=e.target, tb=t.closest("[data-lt]"), lr=t.closest(".leader-row"), edit=t.closest("[data-edit-p]");
   if(t===$("ldlg")||t.closest("#lClose")){ $("ldlg").close(); return; }
+  if(t.closest("#addPlayerBtn")){ openPlayerEditor(""); return; }
   if(tb){ lbTab=tb.dataset.lt; renderLb(); return; }
+  if(edit){ openPlayerEditor(edit.dataset.editP); return; }
   if(lr) openProfile(lr.dataset.p);
 });
 $("rdlg").addEventListener("change",e=>{
@@ -1272,6 +1422,55 @@ $("gReset").onclick=()=>{ gv=50; gs.value=50; applyGlass(50); gsave(); };
 $("setBtn").onclick=()=>gd.showModal();
 $("gClose").onclick=()=>gd.close();
 gd.addEventListener("click",e=>{ if(e.target===gd) gd.close(); });
+
+/* Lingue e avviso completion */
+const LANG_KEY="demonlist.language";
+let lang="it";
+try{ const saved=localStorage.getItem(LANG_KEY); if(["it","en","pl"].includes(saved)) lang=saved; }catch(e){}
+const I18N={
+  it:{
+    settings:"Impostazioni",leaderboard:"Classifica",addPlayer:"Aggiungi Giocatore",player:"Giocatore",
+    completed:"Livelli completati",points:"punti",close:"Chiudi",edit:"Modifica",save:"Salva",delete:"Elimina",cancel:"Annulla",
+    send:"Invia Completion",copy:"Copia nome",warningTitle:"Invia Completion",
+    warning:"Invia un video legit della tua completion su TikTok. Nel video devono essere chiaramente visibile il livello completato e il tuo nome giocatore. Invia il video o il link in un messaggio diretto a:"
+  },
+  en:{
+    settings:"Settings",leaderboard:"Leaderboard",addPlayer:"Add Player",player:"Player",
+    completed:"Completed Levels",points:"points",close:"Close",edit:"Edit",save:"Save",delete:"Delete",cancel:"Cancel",
+    send:"Submit Completion",copy:"Copy name",warningTitle:"Submit Completion",
+    warning:"Send a legit completion video on TikTok. The completed level and your player name must be clearly visible in the video. Send the video or link in a direct message to:"
+  },
+  pl:{
+    settings:"Ustawienia",leaderboard:"Ranking",addPlayer:"Dodaj gracza",player:"Gracz",
+    completed:"Ukończone poziomy",points:"punktów",close:"Zamknij",edit:"Edytuj",save:"Zapisz",delete:"Usuń",cancel:"Anuluj",
+    send:"Wyślij completion",copy:"Kopiuj nazwę",warningTitle:"Wyślij completion",
+    warning:"Wyślij legalne wideo z ukończenia poziomu na TikToku. Na filmie muszą być wyraźnie widoczne ukończony poziom i Twój nick. Wyślij film lub link w wiadomości bezpośredniej do:"
+  }
+};
+function applyLanguage(next,rerender=true){
+  lang=next;
+  try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  document.documentElement.lang=lang;
+  document.querySelectorAll(".lang-btn").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));
+  $("setBtn").setAttribute("aria-label",I18N[lang].settings);
+  $("lbBtn").setAttribute("aria-label",I18N[lang].leaderboard);
+  $("settingsCompletion").textContent=I18N[lang].send;
+  $("completionWarningTitle").textContent=I18N[lang].warningTitle;
+  $("completionWarningText").innerHTML=`<p>${I18N[lang].warning}</p>`;
+  $("copyNeon").textContent=I18N[lang].copy;
+  $("completionWarningClose").textContent=I18N[lang].close;
+  $("gdlg").querySelector("h3").textContent=I18N[lang].settings;
+  if(rerender){ if($("ldlg").open) renderLb(); }
+}
+document.querySelectorAll(".lang-btn").forEach(b=>b.onclick=()=>applyLanguage(b.dataset.lang));
+$("settingsCompletion").onclick=()=>{ $("gdlg").close(); $("cdwarnDlg").showModal(); };
+$("completionWarningClose").onclick=()=>$("cdwarnDlg").close();
+$("copyNeon").onclick=async()=>{
+  const ok=await copyText("@NeonBro.real");
+  toast(ok?(lang==="pl"?"Nazwa skopiowana":lang==="en"?"Name copied":"Nome copiato"):I18N[lang].copy);
+};
+$("cdwarnDlg").addEventListener("click",e=>{if(e.target===$("cdwarnDlg"))$("cdwarnDlg").close();});
+applyLanguage(lang,false);
 
 render(); showBackup(); updReq(); loadPc(); updAuthBtn(); openHash(); addEventListener("hashchange",openHash);
 $("testBar").hidden=true;
